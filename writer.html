@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Note Writer</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Generated with assistance from ChatGPT -->
+    <div class="container">
+        <h1 id="writer-title">Note Writer</h1>
+        
+        <div class="status-bar" id="status-bar">
+            Ready to save...
+        </div>
+        
+        <button class="add-note-btn" id="add-note-btn">Add Note</button>
+        
+        <div id="notes-container">
+            <!-- Notes will be dynamically added here -->
+        </div>
+        
+        <a href="index.html" class="back-btn" id="back-btn">Back</a>
+    </div>
+
+    <script src="lang/messages/en/user.js"></script>
+    <script src="js/StorageUtils.js"></script>
+    <script src="js/TimeFormatter.js"></script>
+    <script src="js/Note.js"></script>
+    <script src="js/NotesManager.js"></script>
+    <script src="js/script.js"></script>
+    <script>
+        // Writer page specific functionality
+        let notesManager;
+        
+        function initializePage() {
+            // Set page content from messages
+            document.getElementById('writer-title').textContent = messages.writerTitle;
+            document.getElementById('add-note-btn').textContent = messages.addNoteButton;
+            document.getElementById('back-btn').textContent = messages.backButton;
+            
+            // Initialize notes manager
+            notesManager = new NotesManager();
+            window.notesManager = notesManager; // Make it global for cleanup
+            
+            // Load existing notes from localStorage
+            notesManager.loadFromStorage();
+            
+            // Render existing notes
+            renderExistingNotes();
+            
+            // Start auto-save
+            notesManager.startAutoSave();
+            
+            // Set initial save time
+            notesManager.updateLastSavedTime();
+            
+            // Add event listener for add note button
+            document.getElementById('add-note-btn').addEventListener('click', addNewNote);
+        }
+        
+        function renderExistingNotes() {
+            const container = document.getElementById('notes-container');
+            const notes = notesManager.notes;
+            
+            notes.forEach(note => {
+                const noteElement = note.createElement();
+                container.appendChild(noteElement);
+            });
+        }
+        
+        function addNewNote() {
+            const note = notesManager.addNote();
+            const noteElement = note.createElement();
+            const container = document.getElementById('notes-container');
+            
+            // Insert before the add button (which moves down)
+            container.appendChild(noteElement);
+            
+            // Focus on the new textarea
+            note.textarea.focus();
+        }
+        
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', initializePage);
+    </script>
+</body>
+</html>

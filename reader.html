@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Note Reader</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Generated with assistance from ChatGPT -->
+    <div class="container">
+        <h1 id="reader-title">Note Reader</h1>
+        
+        <div class="status-bar" id="status-bar">
+            Ready to retrieve...
+        </div>
+        
+        <div class="notes-display" id="notes-display">
+            <!-- Notes will be displayed here -->
+        </div>
+        
+        <a href="index.html" class="back-btn" id="back-btn">Back</a>
+    </div>
+
+    <script src="lang/messages/en/user.js"></script>
+    <script src="js/StorageUtils.js"></script>
+    <script src="js/TimeFormatter.js"></script>
+    <script src="js/Note.js"></script>
+    <script src="js/NotesManager.js"></script>
+    <script src="js/script.js"></script>
+    <script>
+        // Reader page specific functionality
+        let notesManager;
+        
+        function initializePage() {
+            // Set page content from messages
+            document.getElementById('reader-title').textContent = messages.readerTitle;
+            document.getElementById('back-btn').textContent = messages.backButton;
+            
+            // Initialize notes manager
+            notesManager = new NotesManager();
+            window.notesManager = notesManager; // Make it global for cleanup
+            
+            // Initial load and display
+            displayNotes();
+            
+            // Start auto-retrieve
+            notesManager.startAutoRetrieve(displayNotes);
+            
+            // Set initial retrieve time
+            notesManager.updateLastRetrievedTime();
+        }
+        
+        function displayNotes() {
+            const container = document.getElementById('notes-display');
+            const notes = NotesManager.getAllNotes();
+            
+            // Clear existing content
+            container.innerHTML = '';
+            
+            if (notes.length === 0) {
+                const noNotesDiv = document.createElement('div');
+                noNotesDiv.className = 'no-notes';
+                noNotesDiv.textContent = messages.noNotes;
+                container.appendChild(noNotesDiv);
+            } else {
+                notes.forEach((noteData, index) => {
+                    const noteDiv = document.createElement('div');
+                    noteDiv.className = 'note-display';
+                    noteDiv.textContent = noteData.content || `Note ${index + 1} (empty)`;
+                    container.appendChild(noteDiv);
+                });
+            }
+        }
+        
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', initializePage);
+    </script>
+</body>
+</html>
